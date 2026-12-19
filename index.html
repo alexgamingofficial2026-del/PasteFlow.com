@@ -69,6 +69,25 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{max-width
   </main>
   <div class="footer">PasteFlow · Hecho para compartir ideas con claridad.</div>
 </div>
+<section id="publishedView" class="shell" style="display:none">
+  <header class="top">
+    <div class="brand"><div class="logo">P</div>PasteFlow</div>
+    <button class="btn secondary" id="backHome">← Volver</button>
+  </header>
+  <section class="panel" style="max-width:900px;margin:35px auto">
+    <div class="panel-head">
+      <div><div class="panel-title" id="publishedTitle">Paste publicado</div><div class="sub" id="publishedMeta"></div></div>
+      <span class="tag">PUBLICADO</span>
+    </div>
+    <div class="editor-body">
+      <pre id="publishedText" style="white-space:pre-wrap;overflow-wrap:anywhere;min-height:180px;margin:0 0 18px;padding:20px;background:#0b0b17;border:1px solid #292940;border-radius:12px;color:#e8e6ff;font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace"></pre>
+      <div class="actions" style="justify-content:flex-start">
+        <button class="btn primary" id="publishedCopy">COPY</button>
+        <button class="btn secondary" id="publishedRaw">RAW</button>
+      </div>
+    </div>
+  </section>
+</section>
 <div class="toast" id="toast" role="status"></div>
 <div class="modalback" id="modalBack"><div class="modal"><div class="modalhead"><strong id="modalTitle">Vista previa</strong><button class="close" id="closeModal" aria-label="Cerrar">×</button></div><div class="sub" id="modalMeta" style="margin:8px 0 12px"></div><pre id="modalContent"></pre><button class="btn secondary small" id="modalCopy">Copiar contenido</button></div></div>
 <script>
@@ -91,8 +110,21 @@ function create(){
  const title=$('pasteTitle').value.trim()||'Paste sin título';const content=$('pasteContent').value;
  if(!content.trim()){toast('Añade algún contenido antes de crear el Paste.');$('pasteContent').focus();return}
  const days=$('pasteExpiry').value;const now=Date.now();
- pastes.unshift({id:crypto.randomUUID?crypto.randomUUID():String(now)+Math.random(),title,content,language:$('pasteLanguage').value,private:$('pastePrivate').checked,createdAt:now,expiresAt:days==='never'?null:now+Number(days)*86400000});
- save();$('pasteTitle').value='';$('pasteContent').value='';$('pastePrivate').checked=false;$('pasteExpiry').value='never';render();toast('¡Paste creado y guardado en este dispositivo!');
+ const paste={id:crypto.randomUUID?crypto.randomUUID():String(now)+Math.random(),title,content,language:$('pasteLanguage').value,private:$('pastePrivate').checked,createdAt:now,expiresAt:days==='never'?null:now+Number(days)*86400000};
+ pastes.unshift(paste);save();$('pasteTitle').value='';$('pasteContent').value='';$('pastePrivate').checked=false;$('pasteExpiry').value='never';render();openPublished(paste);
+}
+function openPublished(p){
+ $('publishedTitle').textContent=p.title;
+ $('publishedMeta').textContent=p.language+' · '+(p.private?'Privado':'Publicado')+' · '+new Date(p.createdAt).toLocaleString('es-ES');
+ $('publishedText').textContent=p.content;
+ $('publishedView').style.display='block';
+ document.querySelector('.shell:not(#publishedView)').style.display='none';
+ window.scrollTo(0,0);
+}
+function closePublished(){
+ $('publishedView').style.display='none';
+ document.querySelector('.shell:not(#publishedView)').style.display='block';
+ window.scrollTo(0,0);
 }
 function showPaste(p){activePaste=p;$('modalTitle').textContent=p.title;$('modalMeta').textContent=p.language+' · '+(p.private?'Privado':'Guardado localmente');$('modalContent').textContent=p.content;$('modalBack').classList.add('show')}
 async function copyText(text){try{await navigator.clipboard.writeText(text);toast('Copiado al portapapeles.')}catch{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Copiado al portapapeles.')}}
@@ -102,7 +134,15 @@ function share(p){
  const url=location.href.split('#')[0]+'#paste='+payload;
  copyText(url);
 }
-$('createBtn').addEventListener('click',create);$('searchInput').addEventListener('input',render);
+$('createBtn').addEventListener('click',create);
+$('backHome').addEventListener('click',closePublished);
+$('publishedCopy').addEventListener('click',()=>copyText($('publishedText').textContent));
+$('publishedRaw').addEventListener('click',()=>{
+ const blob=new Blob([$('publishedText').textContent],{type:'text/plain;charset=utf-8'});
+ const url=URL.createObjectURL(blob);window.open(url,'_blank','noopener');
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+});
+$('searchInput').addEventListener('input',render);
 $('pasteList').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const p=pastes.find(x=>x.id===b.dataset.view||x.id===b.dataset.copy||x.id===b.dataset.share||x.id===b.dataset.delete);if(!p)return;
  if(b.dataset.view)showPaste(p);if(b.dataset.copy)copyText(p.content);if(b.dataset.share)share(p);
