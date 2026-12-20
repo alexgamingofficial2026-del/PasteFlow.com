@@ -1,734 +1,120 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PasteFlow</title>
+<title>CAT PIECE V5 | PasteFlow</title>
 <style>
-:root{
-  --bg:#0b0b13;
-  --panel:#151523;
-  --line:#2c2c43;
-  --text:#f4f2ff;
-  --muted:#9999b4;
-  --purple:#a17cff;
-  --blue:#65caff;
-}
 *{box-sizing:border-box}
 body{
-  margin:0;
-  min-height:100vh;
-  background:
-    radial-gradient(ellipse at 12% 0%,#302052 0,transparent 35%),
-    radial-gradient(ellipse at 90% 15%,#123b50 0,transparent 30%),
-    var(--bg);
-  color:var(--text);
-  font-family:Inter,system-ui,Arial,sans-serif;
-}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer}
-.shell{max-width:1150px;margin:auto;padding:25px 22px 60px}
-header{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:15px;
-}
-.brand{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  font-size:22px;
-  font-weight:850;
-}
-.logo{
-  width:40px;height:40px;
+  margin:0;min-height:100vh;padding:20px;
   display:grid;place-items:center;
-  border-radius:12px;
-  background:linear-gradient(135deg,var(--purple),var(--blue));
-  color:#0b0b13;
-  font-size:23px;
-  font-weight:950;
+  background:radial-gradient(ellipse at top,#302052,#0b0b13 65%);
+  color:#f4f2ff;font-family:Arial,sans-serif
 }
-.btn{
-  border:0;border-radius:10px;
-  padding:12px 17px;
-  font-weight:800;
-  transition:.2s;
+.container{width:100%;max-width:850px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:45px}
+.logo{
+  width:42px;height:42px;border-radius:12px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,#a17cff,#65caff);
+  color:#10101c;font-size:23px;font-weight:900
 }
-.btn:hover{transform:translateY(-2px);filter:brightness(1.12)}
-.primary{
-  color:#080812;
-  background:linear-gradient(100deg,var(--purple),var(--blue));
-}
-.secondary{
-  color:white;background:#222237;
-  border:1px solid #41415d;
-}
-.hero{text-align:center;margin:75px auto 40px}
-.eyebrow{
-  display:inline-block;
-  color:#c8b7ff;
-  background:#a17cff18;
-  border:1px solid #a17cff55;
-  padding:7px 13px;
-  border-radius:30px;
-  font-size:12px;
-  font-weight:800;
-  letter-spacing:1px;
-}
-.hero h1{
-  font-size:clamp(38px,7vw,68px);
-  letter-spacing:-3px;
-  line-height:1.05;
-  margin:20px 0 12px;
-}
+.brand{font-size:21px;font-weight:900}
+.label{color:#b99aff;font-size:11px;font-weight:bold;letter-spacing:2px}
+h1{font-size:clamp(34px,7vw,55px);margin:12px 0}
 .gradient{
   background:linear-gradient(100deg,#b99aff,#65caff);
-  color:transparent;
-  background-clip:text;
+  color:transparent;background-clip:text
 }
-.hero p{color:var(--muted);font-size:16px}
-.layout{
-  display:grid;
-  grid-template-columns:1.5fr .8fr;
-  gap:20px;
+.info{color:#9999b4;font-size:13px;margin-bottom:25px}
+.editor{
+  overflow:hidden;border:1px solid #34344e;
+  border-radius:16px;background:#10101c;
+  box-shadow:0 25px 80px #0007
 }
-.panel{
-  background:#151523ee;
-  border:1px solid var(--line);
-  border-radius:17px;
-  overflow:hidden;
-  box-shadow:0 15px 50px #0003;
-}
-.panel-head{
-  padding:18px 20px;
-  border-bottom:1px solid var(--line);
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-}
-.panel-title{font-weight:800}
-.sub{font-size:12px;color:var(--muted)}
-.editor-body{padding:20px}
-.label{
-  display:block;
-  font-size:11px;
-  font-weight:800;
-  color:#c9c6e0;
-  margin:0 0 8px;
-  letter-spacing:.7px;
-}
-.input,.select,.area{
-  width:100%;
-  color:white;
-  background:#0d0d17;
-  border:1px solid var(--line);
-  border-radius:10px;
-  padding:13px;
-  outline:none;
-}
-.input:focus,.select:focus,.area:focus{
-  border-color:var(--purple);
-  box-shadow:0 0 0 3px #a17cff20;
-}
-.area{
-  min-height:260px;
-  resize:vertical;
-  font:13px/1.7 monospace;
-}
-.row{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:14px;
-  margin-top:17px;
-}
-.actions{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  margin-top:18px;
-}
-.check{font-size:13px;color:var(--muted)}
-.check input{accent-color:var(--purple)}
-.side{display:grid;gap:15px}
-.tip{padding:20px}
-.tip-icon{
-  width:36px;height:36px;
-  display:grid;place-items:center;
-  border-radius:10px;
-  background:#a17cff22;
-  margin-bottom:13px;
-}
-.tip h3{margin:0 0 8px;font-size:15px}
-.tip p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:17px}
-.stat{
-  padding:13px;
-  border-radius:10px;
-  background:#0d0d17;
-  border:1px solid var(--line);
-}
-.stat strong{display:block;font-size:23px}
-.stat span{font-size:10px;color:var(--muted)}
-.library{margin-top:22px}
-.library-head{
-  display:flex;justify-content:space-between;
-  align-items:center;gap:15px;
-  padding:18px 20px;
-  border-bottom:1px solid var(--line);
-}
-.paste-list{padding:8px 17px}
-.paste{
-  display:flex;justify-content:space-between;
-  align-items:center;gap:15px;
-  padding:15px 3px;
-  border-bottom:1px solid #29293d;
-}
-.paste:last-child{border:0}
-.paste-name{font-weight:750;overflow-wrap:anywhere}
-.paste-meta{font-size:11px;color:var(--muted);margin-top:5px}
-.paste-actions{display:flex;gap:6px;flex-wrap:wrap}
-.small{padding:8px 10px;font-size:11px}
-.tag{
-  display:inline-block;
-  color:#c9b9ff;
-  border:1px solid #50416d;
-  border-radius:6px;
-  padding:3px 7px;
-  font-size:10px;
-}
-.empty{text-align:center;padding:35px;color:var(--muted);font-size:13px}
-footer{text-align:center;color:#77778f;font-size:12px;margin-top:30px}
-
-/* PÁGINA COMPARTIDA */
-#singlePage{display:none;min-height:100vh}
-.shared-container{max-width:950px;margin:65px auto}
-.shared-heading{margin-bottom:25px}
-.shared-label{
-  color:#b49aff;
-  font-size:11px;
-  font-weight:900;
-  letter-spacing:2px;
-}
-.shared-heading h1{
-  font-size:clamp(32px,6vw,52px);
-  letter-spacing:-2px;
-  margin:13px 0;
-  overflow-wrap:anywhere;
-}
-.shared-info{font-size:13px;color:var(--muted)}
-.shared-editor{
-  border:1px solid #34344e;
-  border-radius:17px;
-  overflow:hidden;
-  background:#10101c;
-  box-shadow:0 25px 80px #0006;
-}
-.shared-editor-top{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:16px 20px;
-  background:#191929;
+.top{
+  padding:16px 20px;background:#191929;
   border-bottom:1px solid #303047;
+  display:flex;justify-content:space-between;align-items:center
 }
-.window-dots{display:flex;gap:7px}
-.window-dots span{
-  width:10px;height:10px;
-  border-radius:50%;
-  background:#ff697a;
+.dots{display:flex;gap:7px}
+.dots span{width:10px;height:10px;border-radius:50%;background:#ff697a}
+.dots span:nth-child(2){background:#ffc76b}
+.dots span:nth-child(3){background:#70dfad}
+pre{
+  margin:0;padding:28px;min-height:180px;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+  color:#e7e4ff;font:14px/1.8 monospace
 }
-.window-dots span:nth-child(2){background:#ffc76b}
-.window-dots span:nth-child(3){background:#70dfad}
-.shared-code{
-  margin:0;
-  padding:27px;
-  min-height:280px;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-  overflow-x:auto;
-  color:#e7e4ff;
-  font:14px/1.85 ui-monospace,Consolas,monospace;
+.buttons{display:flex;gap:12px;margin-top:20px}
+button{
+  flex:1;padding:16px;border-radius:10px;
+  font-weight:900;letter-spacing:1px;cursor:pointer
 }
-.shared-buttons{
-  display:flex;
-  gap:12px;
-  margin-top:22px;
+.copy{
+  border:0;color:#090914;
+  background:linear-gradient(100deg,#a17cff,#65caff)
 }
-.shared-buttons button{
-  flex:1;
-  padding:16px;
-  border-radius:11px;
-  font-weight:950;
-  letter-spacing:1.5px;
-  font-size:13px;
-}
-.copy-button{
-  background:linear-gradient(100deg,#a17cff,#65caff);
-  color:#080812;border:0;
-}
-.raw-button{
-  color:white;background:#1b1b2d;
-  border:1px solid #41415c;
-}
-.shared-footer{
-  text-align:center;
-  color:#77778f;
-  font-size:12px;
-  margin-top:28px;
-}
-.toast{
-  position:fixed;bottom:22px;left:50%;
-  transform:translate(-50%,20px);
-  background:#25253b;border:1px solid #505071;
-  color:white;padding:12px 18px;
-  border-radius:10px;opacity:0;
-  pointer-events:none;transition:.25s;
-  z-index:10;
-}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:800px){
-  .layout{grid-template-columns:1fr}
-  .shared-container{margin:40px auto}
-}
-@media(max-width:550px){
-  .shell{padding:18px 14px 40px}
-  .hero{margin-top:55px}
-  .hero h1{letter-spacing:-2px}
-  .row{grid-template-columns:1fr}
-  .side{grid-template-columns:1fr}
-  .actions{align-items:stretch;flex-direction:column}
-  .actions .btn{width:100%}
-  .library-head{align-items:stretch;flex-direction:column}
-  .paste{align-items:flex-start;flex-direction:column}
-  .shared-buttons{flex-direction:column}
-  .shared-code{padding:18px;font-size:12px}
+.raw{background:#1b1b2d;color:white;border:1px solid #41415c}
+footer{text-align:center;color:#77778f;font-size:12px;margin-top:25px}
+@media(max-width:500px){
+  .buttons{flex-direction:column}
+  pre{padding:18px;font-size:12px}
 }
 </style>
 </head>
 <body>
-
-<div class="shell" id="homePage">
-
+<div class="container">
 <header>
-  <div class="brand">
-    <div class="logo">P</div>
-    PasteFlow
-  </div>
-  <span class="sub">YOUR SPACE. YOUR IDEAS.</span>
+  <div class="logo">P</div>
+  <div class="brand">PasteFlow</div>
 </header>
 
-<section class="hero">
-  <div class="eyebrow">✦ SHARE YOUR IDEAS</div>
-  <h1>Tu código. Tus ideas.<br><span class="gradient">A tu manera.</span></h1>
-  <p>Crea, guarda y comparte tus textos con estilo.</p>
-</section>
+<div class="label">✦ PASTEFLOW / SHARED PASTE</div>
+<h1><span class="gradient">CAT PIECE V5</span></h1>
+<div class="info">Lua · PasteFlow Editor</div>
 
-<main>
-<div class="layout">
-
-<section class="panel">
-  <div class="panel-head">
-    <div>
-      <div class="panel-title">Crear un nuevo Paste</div>
-      <div class="sub">Publica tu contenido en segundos.</div>
-    </div>
-    <span class="tag">NEW PASTE</span>
+<div class="editor">
+  <div class="top">
+    <div class="dots"><span></span><span></span><span></span></div>
+    <small>PASTEFLOW EDITOR</small>
   </div>
-
-  <div class="editor-body">
-    <label class="label" for="title">TÍTULO</label>
-    <input class="input" id="title" maxlength="80"
-      placeholder="Mi nuevo Paste...">
-
-    <div style="margin-top:17px">
-      <label class="label" for="content">CONTENIDO</label>
-      <textarea class="area" id="content"
-        placeholder="// Escribe o pega tu contenido aquí..."
-        spellcheck="false"></textarea>
-    </div>
-
-    <div class="row">
-      <div>
-        <label class="label" for="language">LENGUAJE</label>
-        <select class="select" id="language">
-          <option>Texto plano</option>
-          <option>JavaScript</option>
-          <option>Python</option>
-          <option>HTML</option>
-          <option>CSS</option>
-          <option>Java</option>
-          <option>C++</option>
-          <option>PHP</option>
-          <option>SQL</option>
-          <option>JSON</option>
-          <option>Bash</option>
-        </select>
-      </div>
-      <div>
-        <label class="label" for="expiry">EXPIRACIÓN</label>
-        <select class="select" id="expiry">
-          <option value="never">Nunca</option>
-          <option value="1">1 día</option>
-          <option value="7">7 días</option>
-          <option value="30">30 días</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="actions">
-      <label class="check">
-        <input type="checkbox" id="private">
-        Privado
-      </label>
-      <button class="btn primary" id="createBtn">＋ Crear Paste</button>
-    </div>
-  </div>
-</section>
-
-<aside class="side">
-  <section class="panel tip">
-    <div class="tip-icon">✦</div>
-    <h3>Comparte fácilmente</h3>
-    <p>Crea un Paste y comparte su enlace con otras personas.</p>
-  </section>
-
-  <section class="panel tip">
-    <div class="tip-icon">⌘</div>
-    <h3>Tu propio espacio</h3>
-    <p>Organiza tus ideas y guarda tus fragmentos en un mismo lugar.</p>
-  </section>
-
-  <section class="panel">
-    <div class="panel-head">
-      <strong>Estadísticas</strong>
-      <span class="sub">LOCAL</span>
-    </div>
-    <div class="stats">
-      <div class="stat">
-        <strong id="total">0</strong>
-        <span>PASTES</span>
-      </div>
-      <div class="stat">
-        <strong id="privateTotal">0</strong>
-        <span>PRIVADOS</span>
-      </div>
-    </div>
-  </section>
-</aside>
+  <pre id="code">loadstring(game:HttpGet("https://easy-paste.online/es/raw/JEuDzniB"))()</pre>
 </div>
 
-<section class="panel library">
-  <div class="library-head">
-    <div>
-      <strong>Tus Pastes</strong>
-      <div class="sub">Tus publicaciones guardadas.</div>
-    </div>
-    <input class="input" id="search"
-      placeholder="Buscar Paste..." style="max-width:250px">
-  </div>
-  <div class="paste-list" id="pasteList">
-    <div class="empty">Todavía no tienes Pastes.</div>
-  </div>
-</section>
-</main>
-
-<footer>PasteFlow · Share your ideas.</footer>
+<div class="buttons">
+  <button class="copy" id="copy">COPY</button>
+  <button class="raw" id="raw">RAW ↗</button>
 </div>
 
-<!-- PÁGINA INDIVIDUAL DEL PASTE -->
-
-<div class="shell" id="singlePage">
-
-<header>
-  <div class="brand">
-    <div class="logo">P</div>
-    PasteFlow
-  </div>
-  <button class="btn secondary" id="backBtn">← Inicio</button>
-</header>
-
-<main class="shared-container">
-  <div class="shared-heading">
-    <div class="shared-label">✦ PASTEFLOW / SHARED PASTE</div>
-    <h1 id="sharedTitle">Mi Paste</h1>
-    <div class="shared-info" id="sharedInfo"></div>
-  </div>
-
-  <div class="shared-editor">
-    <div class="shared-editor-top">
-      <div class="window-dots">
-        <span></span><span></span><span></span>
-      </div>
-      <span class="sub">PASTEFLOW EDITOR</span>
-    </div>
-    <pre class="shared-code" id="sharedContent"></pre>
-  </div>
-
-  <div class="shared-buttons">
-    <button class="copy-button" id="copyBtn">COPY</button>
-    <button class="raw-button" id="rawBtn">RAW ↗</button>
-  </div>
-
-  <div class="shared-footer">
-    Published with PasteFlow · Share your ideas.
-  </div>
-</main>
+<footer>Published with PasteFlow · Share your ideas.</footer>
 </div>
-
-<div class="toast" id="toast"></div>
 
 <script>
-const STORAGE_KEY = "pasteflow_v2";
-let pastes = loadPastes();
-let currentPaste = null;
+const code = document.getElementById("code").textContent;
 
-const $ = id => document.getElementById(id);
-
-function loadPastes(){
-  try{
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-  }catch{
-    return [];
-  }
-}
-
-function savePastes(){
-  localStorage.setItem(STORAGE_KEY,JSON.stringify(pastes));
-}
-
-function notify(message){
-  const toast = $("toast");
-  toast.textContent = message;
-  toast.classList.add("show");
-  setTimeout(()=>toast.classList.remove("show"),2300);
-}
-
-function cleanExpired(){
-  const before = pastes.length;
-  pastes = pastes.filter(p => !p.expiresAt || p.expiresAt > Date.now());
-  if(before !== pastes.length) savePastes();
-}
-
-function createPaste(){
-  const title = $("title").value.trim() || "Paste sin título";
-  const content = $("content").value;
-
-  if(!content.trim()){
-    notify("Escribe algo antes de publicar.");
-    return;
-  }
-
-  const expiry = $("expiry").value;
-  const now = Date.now();
-
-  const paste = {
-    id: crypto.randomUUID ? crypto.randomUUID() :
-      String(now)+Math.random().toString(36).slice(2),
-    title,
-    content,
-    language: $("language").value,
-    private: $("private").checked,
-    createdAt: now,
-    expiresAt: expiry === "never" ? null :
-      now + Number(expiry)*86400000
-  };
-
-  pastes.unshift(paste);
-  savePastes();
-
-  $("title").value = "";
-  $("content").value = "";
-  $("private").checked = false;
-  $("expiry").value = "never";
-
-  render();
-  location.hash = "paste=" + encodeURIComponent(paste.id);
-  showRoute();
-}
-
-function render(){
-  cleanExpired();
-
-  const query = $("search").value.toLowerCase();
-  const filtered = pastes.filter(p =>
-    (p.title+" "+p.language+" "+p.content)
-      .toLowerCase().includes(query)
-  );
-
-  $("total").textContent = pastes.length;
-  $("privateTotal").textContent =
-    pastes.filter(p=>p.private).length;
-
-  if(!filtered.length){
-    $("pasteList").innerHTML =
-      '<div class="empty">No se encontraron Pastes.</div>';
-    return;
-  }
-
-  $("pasteList").innerHTML = filtered.map(p=>`
-    <article class="paste">
-      <div style="min-width:0">
-        <div class="paste-name">${escapeHTML(p.title)}</div>
-        <div class="paste-meta">
-          ${escapeHTML(p.language)} ·
-          ${new Date(p.createdAt).toLocaleDateString("es-ES")}
-          · ${p.private ? "PRIVADO" : "GUARDADO"}
-        </div>
-      </div>
-      <div class="paste-actions">
-        <button class="btn secondary small" data-open="${p.id}">Ver</button>
-        <button class="btn secondary small" data-copy="${p.id}">Copiar</button>
-        <button class="btn secondary small" data-share="${p.id}">Compartir</button>
-        <button class="btn secondary small" data-delete="${p.id}">✕</button>
-      </div>
-    </article>
-  `).join("");
-}
-
-function escapeHTML(text){
-  return String(text).replace(/[&<>"']/g,char=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[char]);
-}
-
-function showRoute(){
-  const match = location.hash.match(/^#paste=(.+)$/);
-
-  if(!match){
-    $("homePage").style.display = "block";
-    $("singlePage").style.display = "none";
-    return;
-  }
-
-  const id = decodeURIComponent(match[1]);
-  const paste = pastes.find(p=>p.id === id);
-
-  if(!paste){
-    $("homePage").style.display = "block";
-    $("singlePage").style.display = "none";
-    notify("No se encontró el Paste en este navegador.");
-    return;
-  }
-
-  currentPaste = paste;
-
-  $("sharedTitle").textContent = paste.title;
-  $("sharedInfo").textContent =
-    paste.language + " · " +
-    new Date(paste.createdAt).toLocaleString("es-ES");
-
-  $("sharedContent").textContent = paste.content;
-
-  $("homePage").style.display = "none";
-  $("singlePage").style.display = "block";
-
-  window.scrollTo(0,0);
-}
-
-async function copyText(text){
-  try{
-    await navigator.clipboard.writeText(text);
-    notify("¡Copiado correctamente!");
-  }catch{
+document.getElementById("copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(code);
+    alert("¡Copiado correctamente!");
+  } catch {
     const area = document.createElement("textarea");
-    area.value = text;
+    area.value = code;
     document.body.appendChild(area);
     area.select();
     document.execCommand("copy");
     area.remove();
-    notify("¡Copiado!");
+    alert("¡Copiado!");
   }
-}
+};
 
-function sharePaste(paste){
-  if(paste.private){
-    notify("Este Paste es privado.");
-    return;
-  }
-
-  const url = new URL(location.href);
-  url.hash = "paste=" + encodeURIComponent(paste.id);
-
-  copyText(url.href);
-}
-
-function openRaw(){
-  if(!currentPaste) return;
-
-  const blob = new Blob(
-    [currentPaste.content],
-    {type:"text/plain;charset=utf-8"}
-  );
-
+document.getElementById("raw").onclick = () => {
+  const blob = new Blob([code], {type:"text/plain;charset=utf-8"});
   const url = URL.createObjectURL(blob);
-  window.open(url,"_blank","noopener");
-
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
-}
-
-$("createBtn").addEventListener("click",createPaste);
-$("search").addEventListener("input",render);
-
-$("backBtn").addEventListener("click",()=>{
-  location.hash = "";
-  showRoute();
-});
-
-$("copyBtn").addEventListener("click",()=>{
-  if(currentPaste) copyText(currentPaste.content);
-});
-
-$("rawBtn").addEventListener("click",openRaw);
-
-$("pasteList").addEventListener("click",event=>{
-  const button = event.target.closest("button");
-  if(!button) return;
-
-  const id = button.dataset.open ||
-    button.dataset.copy ||
-    button.dataset.share ||
-    button.dataset.delete;
-
-  if(!id) return;
-
-  const paste = pastes.find(p=>p.id === id);
-  if(!paste) return;
-
-  if(button.dataset.open){
-    location.hash = "paste="+encodeURIComponent(id);
-    showRoute();
-  }
-
-  if(button.dataset.copy){
-    copyText(paste.content);
-  }
-
-  if(button.dataset.share){
-    sharePaste(paste);
-  }
-
-  if(button.dataset.delete){
-    if(confirm("¿Eliminar este Paste?")){
-      pastes = pastes.filter(p=>p.id !== id);
-      savePastes();
-      render();
-      notify("Paste eliminado.");
-    }
-  }
-});
-
-window.addEventListener("hashchange",showRoute);
-
-render();
-showRoute();
+  window.open(url, "_blank");
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+};
 </script>
 </body>
 </html>
